@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceAuthSystem</title>
+    <!-- Use Inter font exactly like the screenshot -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="icon">⛑️</div>
+            FaceAuthSystem
+        </div>
+        <nav>
+            <button class="nav-link active" onclick="showView('home')">Home</button>
+            <button class="nav-link" onclick="showView('register')">Register</button>
+            <button class="nav-link" onclick="showView('auth')">Authenticate</button>
+            <button class="nav-link" onclick="showView('history')">Test History</button>
+            <button class="nav-link" onclick="showView('about')">About</button>
+        </nav>
+        <button class="header-cta" onclick="showView('register')">✨ Get Started</button>
+    </header>
+
+    <main class="app-container">
+        <!-- HOME VIEW -->
+        <section id="view-home" class="view active">
+            
+            <h1 class="hero-title">Authenticate With<br><span class="text-primary">Face.</span> Trusted <span class="text-primary">Voice.</span></h1>
+            
+            <p class="hero-subtitle">
+                FaceAuthSystem directly integrates deep metric continuous vector mapping and acoustic mapping, so you gain the technical clarity and confidence to authenticate securely without passwords.
+            </p>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="showView('register')">
+                    <span style="font-size: 1.2rem;">👤</span> Start Registration
+                </button>
+                <button class="btn btn-outline" onclick="showView('auth')">
+                    <span style="font-size: 1.2rem;">🛡️</span> Start Authentication
+                </button>
+            </div>
+
+            <div class="trust-badges">
+                <span>✅ InsightFace Tracking</span>
+                <span>✅ Librosa MFCC Mapping</span>
+                <span>✅ DTW Verification Engine</span>
+                <span>✅ Continuous Liveness Filter</span>
+            </div>
+            
+            <div class="hero-mockup">
+                <div style="background: #f3f4f6; padding: 12px; display: flex; gap: 8px; border-bottom: 1px solid #e5e7eb;">
+                    <div style="width: 12px; height: 12px; border-radius: 50%; background: #ef4444;"></div>
+                    <div style="width: 12px; height: 12px; border-radius: 50%; background: #f59e0b;"></div>
+                    <div style="width: 12px; height: 12px; border-radius: 50%; background: #10b981;"></div>
+                </div>
+                <div style="padding: 2px;">
+                    <video autoplay loop muted playsinline style="width: 100%; border-radius: 0 0 10px 10px; opacity: 1;">
+                        <source src="{{ url_for('static', filename='demo.mov') }}" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </section>
+
+        <!-- REGISTRATION VIEW -->
+        <section id="view-register" class="view hidden" style="width: 100%;">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <h2>Registration Process</h2>
+                <p class="text-center" style="color: var(--text-muted); margin-bottom: 20px;">Position your face in the camera and read the phrase below when recording starts.</p>
+                
+                <div id="reg-content">
+                    <div class="video-container">
+                        <video id="video-reg" autoplay muted playsinline></video>
+                    </div>
+
+                    <div class="instruction-box">
+                        <h3 id="reg-phrase-label">Phrase to speak:</h3>
+                        <p class="phrase" id="reg-phrase">"my voice verifies my identity"</p>
+                    </div>
+
+                    <button id="btn-start-reg" class="btn btn-primary btn-block" onclick="startRegistration()">Start Recording (3s)</button>
+                    
+                    <div id="recording-indicator-reg" class="recording-indicator hidden text-center" style="display:block; margin-top:15px;">
+                        🔴 Recording Phrase 1...
+                    </div>
+                </div>
+                
+                <div id="reg-status" class="status-box hidden"></div>
+                
+                <!-- Success Overlay -->
+                <div id="reg-success-overlay" class="hidden text-center" style="padding: 40px 0;">
+                    <h2 style="color: var(--success); font-size: 2.5rem; margin-bottom: 10px;">✅ SUCCESS</h2>
+                    <p style="color: var(--text-muted); line-height: 1.6;">Your multi-dimensional face and voice profiles have been successfully mapped and securely embedded into the zero-trust system.<br><br>You may now authenticate.</p>
+                    <button class="btn btn-primary" onclick="showView('auth')" style="margin-top: 30px;">Proceed to Auth ➔</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- AUTHENTICATION VIEW -->
+        <section id="view-auth" class="view hidden" style="width: 100%;">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <h2>Authentication Audit</h2>
+                <p class="text-center" style="color: var(--text-muted); margin-bottom: 20px;">15 Second Active Integrity Check.</p>
+                
+                <div class="video-container">
+                    <video id="video-auth" autoplay muted playsinline></video>
+                </div>
+
+                <div id="auth-status" style="margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; font-weight: bold; color: var(--text-muted);">
+                        <span>Live Verification Window</span>
+                        <span id="auth-time-left">15s</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="auth-progress-fill" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div id="auth-voice-instruction" class="instruction-box hidden" style="margin-top: 20px;">
+                    <h3>Please speak now:</h3>
+                    <p class="phrase" id="auth-phrase">"my voice verifies my identity"</p>
+                </div>
+
+                <button id="btn-start-auth" class="btn btn-primary btn-block" onclick="startMultimodalAuth()">Initialize Real-Time Auth</button>
+                <div id="recording-indicator-auth" class="recording-indicator hidden text-center" style="display:block; margin-top:15px;">
+                    🔴 Listening for voice signature...
+                </div>
+
+                <div id="auth-results" class="hidden" style="margin-top: 30px; text-align: center; padding-top: 25px; border-top: 1px solid var(--border);">
+                    <div class="auth-grid" style="margin-bottom: 20px;">
+                        <div class="auth-metric">
+                            <h3>Face Map Integrity</h3>
+                            <p id="res-face" style="color: var(--primary);">0%</p>
+                        </div>
+                        <div class="auth-metric">
+                            <h3>Acoustic Signature</h3>
+                            <p id="res-voice" style="color: var(--primary);">PENDING</p>
+                        </div>
+                    </div>
+                    
+                    <div class="auth-metric" style="background: #f9fafb; border: 1px solid var(--border); margin-bottom: 20px;">
+                        <h3 style="color:var(--text-muted); font-size:0.85rem; margin-bottom:8px;">FINAL DETERMINATION</h3>
+                        <p id="res-final" style="font-size: 1.4rem; font-weight: 800;">IN PROGRESS</p>
+                    </div>
+                    
+                    <button class="btn btn-outline" style="margin-top: 10px;" onclick="showView('history')">View Full Dashboard ➔</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- HISTORY VIEW -->
+        <section id="view-history" class="view hidden" style="width: 100%;">
+            <div class="card" style="max-width: 900px; margin: 0 auto;">
+                <h2>System Dashboard & History</h2>
+                <p class="text-center" style="color: var(--text-muted);">Immutable log of all local biometric verification handshakes.</p>
+                
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>TIME</th>
+                            <th>DURATION</th>
+                            <th>FACE ACCURACY</th>
+                            <th>VOICE ACCURACY</th>
+                            <th>RESULT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <!-- Filled by JS -->
+                    </tbody>
+                </table>
+                <p id="no-history" class="text-center" style="color: var(--text-muted); margin-top: 40px; font-style: italic;">No authentications performed yet.</p>
+            </div>
+        </section>
+
+        <!-- ABOUT VIEW -->
+        <section id="view-about" class="view hidden" style="width: 100%;">
+            <div class="card" style="max-width: 1000px; margin: 0 auto; padding: 60px;">
+                <h2 style="margin-bottom: 40px; font-size: 2.5rem; letter-spacing: -1px;">System Architecture & Stack</h2>
+                
+                <div class="about-section">
+                    <h3>Enterprise Threat Modeling</h3>
+                    <p>FaceAuthSystem represents a generational leap in passwordless identity verification. By seamlessly combining sub-millisecond continuous facial vector mapping with state-of-the-art Dynamic Time Warping (DTW) acoustic analysis, the system creates an impenetrable biometric firewall designed for enterprise compliance matrices globally.</p>
+                </div>
+                
+                <div class="about-section">
+                    <h3>Face Verification (Spatial Dimension)</h3>
+                    <p>We leverage the massively powerful <strong>InsightFace (buffalo_l)</strong> deep metric learning model network. Real-time video feeds from the client browser are securely captured directly at 30 FPS, passed via encrypted protocol blobs natively, and mathematically transformed into ultra-dense 512-dimensional Euclidean space arrays. Matches are confirmed if spatial cosine similarity holds consistently above the 60% threshold entirely across the active 15-second tracking window.</p>
+                </div>
+                
+                <div class="about-section">
+                    <h3>Acoustic Verification (Temporal Dimension)</h3>
+                    <p>To explicitly prevent localized replay attacks, verification voice challenges are randomly generated on the fly. The acoustic signature is mathematically decomposed via <strong>Mel-Frequency Cepstral Coefficients (MFCCs)</strong> using Librosa. The resulting multi-dimensional temporal sequence is algorithmically wrapped against the user's registered baseline using Dynamic Time Warping matrices, ensuring that even distinct variations in pacing and pitch are analyzed efficiently, while instantly rejecting differing vocal tract profiles.</p>
+                </div>
+                
+                <div class="about-section">
+                    <h3>Zero-Trust Liveness Engine</h3>
+                    <p>Biometric endpoints are utterly useless if they can be bypassed by an iPad screen or a static voice recording playing on a phone. Our continuous liveness engine constantly monitors pixel frame-variance, facial bounding box micro-jitters, short-time physical energy variances, and exact spectral acoustic flatness models. Any flat, planar playback or dead-air audio trace automatically triggers a hard failure event on the authentication handshake, logging the failure transparently to the SOC Dashboard.</p>
+                </div>
+                
+                <h3 style="margin-top: 60px; margin-bottom: 30px; font-size: 1.5rem;">Core Technology Capabilities</h3>
+                <div class="tech-grid">
+                    <div class="tech-box">
+                        <div class="tech-icon">🧠</div>
+                        <h4>Deep Metric Learning</h4>
+                        <p>Powered by InsightFace for sub-millisecond continuous spatial matching matrices.</p>
+                    </div>
+                    <div class="tech-box">
+                        <div class="tech-icon">🎙️</div>
+                        <h4>Acoustic DTW Mapping</h4>
+                        <p>Librosa MFCCs via Dynamic Time Warping to precisely map non-linear audio temporal variances.</p>
+                    </div>
+                    <div class="tech-box">
+                        <div class="tech-icon">🛡️</div>
+                        <h4>Continuous Liveness</h4>
+                        <p>Aggressive acoustic and spatial monitoring blocks playbacks and injection attacks natively.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Update nav links when selected
+        const navLinks = document.querySelectorAll('.nav-link');
+        const viewSections = document.querySelectorAll('.view');
+        
+        // This overlaps with script.js showView, but updates our new .nav-link classes
+        const originalShowView = window.showView;
+        window.showView = function(viewId) {
+            navLinks.forEach(b => b.classList.remove('active'));
+            const matchingLink = Array.from(navLinks).find(el => el.getAttribute('onclick') === `showView('${viewId}')`);
+            if (matchingLink) matchingLink.classList.add('active');
+            
+            if(originalShowView) originalShowView(viewId);
+        }
+    </script>
+</body>
+</html>

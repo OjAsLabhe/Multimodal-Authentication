@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+
+# VS Code
+.vscode/
+
+# Large data files
+data/
+dataset/
+
+# Audio/temp files
+*.wav
+
+# OS files
+.DS_Store
+
+# Logs
+*.log
